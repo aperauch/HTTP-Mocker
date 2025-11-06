@@ -33,7 +33,7 @@ export const openApiSpec = {
     { name: 'Information', description: 'API information endpoints' }
   ],
   paths: {
-    '/': {
+    '/info': {
       get: {
         tags: ['Information'],
         summary: 'API Information',

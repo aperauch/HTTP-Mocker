@@ -59,6 +59,10 @@ test_any_status() {
   fi
 }
 
+# Documentation endpoints
+test_endpoint "Root returns Swagger UI" "/" 200
+test_endpoint "Info endpoint works" "/info" 200
+
 # Basic status codes
 test_endpoint "GET /200 returns 200" "/200" 200
 test_endpoint "GET /404 returns 404" "/404" 404
@@ -88,7 +92,6 @@ test_endpoint "Ping endpoint works" "/ping" 200
 test_endpoint "Metrics endpoint works" "/metrics" 200
 test_endpoint "Logs endpoint works" "/logs" 200
 test_endpoint "OpenAPI spec works" "/openapi.json" 200
-test_endpoint "Swagger UI works" "/docs" 200
 
 # Request body echo
 test_endpoint "Body echo works" "/201" 201 "POST" '{"test":"data"}'

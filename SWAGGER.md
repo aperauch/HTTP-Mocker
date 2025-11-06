@@ -5,10 +5,10 @@ This API includes full OpenAPI 3.0 specification and interactive Swagger UI docu
 ## Accessing the Documentation
 
 ### Swagger UI (Interactive)
-Visit the interactive documentation in your browser:
+Visit the interactive documentation in your browser at the root path:
 
 ```
-http://localhost:5174/docs
+http://localhost:5174/
 ```
 
 **Features:**
@@ -61,7 +61,7 @@ All endpoints document support for:
 
 ### Try an Endpoint
 
-1. **Open Swagger UI** at `/docs`
+1. **Open Swagger UI** at `/` (root path)
 2. **Select an endpoint** (e.g., GET `/200`)
 3. **Click "Try it out"**
 4. **Fill in parameters** (optional):

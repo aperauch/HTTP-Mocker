@@ -58,7 +58,7 @@ app.use('*', async (c, next) => {
   const path = c.req.path
   
   // Skip tracking for monitoring and documentation endpoints
-  if (path === '/metrics' || path === '/logs' || path === '/docs' || path === '/openapi.json') {
+  if (path === '/metrics' || path === '/logs' || path === '/' || path === '/openapi.json') {
     await next()
     return
   }
@@ -177,8 +177,8 @@ const createStatusResponse = async (statusInfo: StatusCodeInfo, c: Context): Pro
   }
 }
 
-// Root endpoint - lists all available endpoints
-app.all('/', (c) => {
+// API info endpoint - lists all available endpoints
+app.all('/info', (c) => {
   const url = c.req.url
   const baseUrl = url.substring(0, url.lastIndexOf('/'))
   const endpoints = SUPPORTED_CODES.map(code => ({
@@ -208,7 +208,8 @@ app.all('/', (c) => {
     totalEndpoints: endpoints.length,
     endpoints: endpoints,
     specialEndpoints: {
-      docs: `${baseUrl}/docs`,
+      docs: `${baseUrl}/`,
+      info: `${baseUrl}/info`,
       openapi: `${baseUrl}/openapi.json`,
       random: `${baseUrl}/random`,
       randomSubset: `${baseUrl}/random?codes=200,500,503`,
@@ -339,8 +340,8 @@ app.get('/openapi.json', (c) => {
   return c.json(openApiSpec)
 })
 
-// Swagger UI endpoint
-app.get('/docs', swaggerUI({ url: '/openapi.json' }))
+// Swagger UI endpoint (root path)
+app.get('/', swaggerUI({ url: '/openapi.json' }))
 
 // Metrics endpoint
 app.get('/metrics', (c) => {

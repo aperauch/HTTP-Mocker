@@ -51,9 +51,17 @@ class APITester {
   async runAllTests() {
     console.log(`\n🧪 Testing HTTP Status Code Mock API: ${this.baseUrl}\n`);
 
-    // Test root endpoint
-    await this.test('Root endpoint returns API info', async () => {
+    // Test Swagger UI at root
+    await this.test('Root endpoint returns Swagger UI', async () => {
       const { body, status } = await this.fetch('/');
+      this.assert(status === 200, 'Status should be 200');
+      this.assert(typeof body === 'string', 'Should return HTML string');
+      this.assert(body.includes('swagger'), 'Should contain swagger reference');
+    });
+
+    // Test info endpoint
+    await this.test('Info endpoint returns API info', async () => {
+      const { body, status } = await this.fetch('/info');
       this.assert(status === 200, 'Status should be 200');
       this.assert(body.message === 'HTTP Status Code Mock API', 'Should have correct message');
       this.assert(Array.isArray(body.endpoints), 'Should have endpoints array');
@@ -263,13 +271,6 @@ class APITester {
       this.assert(body.openapi, 'Should have openapi version');
       this.assert(body.info, 'Should have info object');
       this.assert(body.paths, 'Should have paths object');
-    });
-
-    await this.test('Swagger UI endpoint returns HTML', async () => {
-      const { body, status } = await this.fetch('/docs');
-      this.assert(status === 200, 'Status should be 200');
-      this.assert(typeof body === 'string', 'Should return HTML string');
-      this.assert(body.includes('swagger'), 'Should contain swagger reference');
     });
 
     // Test CORS headers

@@ -73,10 +73,10 @@ See [TESTING.md](TESTING.md) for comprehensive testing guide, including:
 
 ### Interactive API Documentation
 
-**Swagger UI** is available at `/docs` for interactive API exploration:
+**Swagger UI** is available at the root path for interactive API exploration:
 
 ```
-http://localhost:8787/docs
+http://localhost:8787/
 ```
 
 Features:
@@ -87,12 +87,12 @@ Features:
 
 The raw OpenAPI spec is available at `/openapi.json`.
 
-### List All Endpoints
+### API Information Endpoint
 
-**GET** `/` - Returns a list of all available endpoints
+**GET** `/info` - Returns a JSON list of all available endpoints
 
 ```bash
-curl http://localhost:8787/
+curl http://localhost:8787/info
 ```
 
 Response:
