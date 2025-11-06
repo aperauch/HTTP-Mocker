@@ -75,8 +75,20 @@ See [TESTING.md](TESTING.md) for comprehensive testing guide, including:
 
 **Swagger UI** is available at the root path for interactive API exploration:
 
+**Development:**
 ```
-http://localhost:8787/
+http://localhost:5174/
+```
+
+**Production:**
+```
+https://http-mock-worker.aperauch.workers.dev/
+```
+
+**Custom Domain (if configured):**
+```
+https://mock.aperauch.com/
+https://tester.gocf.pro/
 ```
 
 Features:
@@ -84,8 +96,9 @@ Features:
 - 🧪 Interactive request testing
 - 📋 OpenAPI 3.0 specification
 - 🎯 Try all endpoints directly from the browser
+- 🌐 **Automatically detects the current URL** - works with localhost, workers.dev, and custom domains
 
-The raw OpenAPI spec is available at `/openapi.json`.
+The raw OpenAPI spec is available at `/openapi.json` and dynamically adapts to your deployment URL.
 
 ### API Information Endpoint
 

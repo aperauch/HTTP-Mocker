@@ -7,8 +7,20 @@ This API includes full OpenAPI 3.0 specification and interactive Swagger UI docu
 ### Swagger UI (Interactive)
 Visit the interactive documentation in your browser at the root path:
 
+**Local Development:**
 ```
 http://localhost:5174/
+```
+
+**Cloudflare Workers (Default):**
+```
+https://http-mock-worker.aperauch.workers.dev/
+```
+
+**Custom Domains (When Configured):**
+```
+https://mock.aperauch.com/
+https://tester.gocf.pro/
 ```
 
 **Features:**
@@ -17,6 +29,7 @@ http://localhost:5174/
 - 📋 View request/response schemas
 - 🎯 See examples for all parameters
 - 🔍 Explore authentication and headers
+- 🌐 **Automatic URL detection** - the server dropdown in Swagger UI always shows the current URL
 
 ### OpenAPI Specification (JSON)
 Get the raw OpenAPI spec:
@@ -180,20 +193,39 @@ tags: [
 
 ## Deployment
 
-When deploying to production, update the servers in `src/openapi-spec.ts`:
+### Automatic URL Detection
 
-```typescript
-servers: [
-  {
-    url: 'https://your-worker.workers.dev',
-    description: 'Production'
-  },
-  {
-    url: 'http://localhost:5174',
-    description: 'Development'
-  }
-]
-```
+The OpenAPI spec automatically detects the current request URL, so **no configuration is needed**. Whether you're accessing:
+- `http://localhost:5174`
+- `https://http-mock-worker.aperauch.workers.dev`
+- `https://mock.aperauch.com` (custom domain)
+
+The Swagger UI server dropdown will always show the correct URL.
+
+### Setting Up a Custom Domain
+
+To use a custom domain with your Cloudflare Worker:
+
+1. **In Cloudflare Dashboard:**
+   - Go to Workers & Pages
+   - Select your worker: `http-mock-worker`
+   - Click "Triggers" tab
+   - Under "Custom Domains", click "Add Custom Domain"
+   - Enter your domain (e.g., `mock.aperauch.com`)
+   - Cloudflare will automatically configure DNS
+
+2. **Or via Wrangler:**
+   ```bash
+   npx wrangler deploy
+   npx wrangler custom-domains add mock.aperauch.com --worker http-mock-worker
+   ```
+
+3. **Access Your API:**
+   ```
+   https://mock.aperauch.com/
+   ```
+
+The Swagger UI will automatically detect and use this URL!
 
 ## Benefits
 

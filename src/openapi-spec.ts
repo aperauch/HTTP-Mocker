@@ -1,7 +1,7 @@
 import { SUPPORTED_CODES, STATUS_CODES } from './status-codes'
 import { SCENARIOS } from './scenarios'
 
-export const openApiSpec = {
+export const getOpenApiSpec = (baseUrl: string) => ({
   openapi: '3.0.0',
   info: {
     title: 'HTTP Status Code Mock API',
@@ -18,12 +18,8 @@ export const openApiSpec = {
   },
   servers: [
     {
-      url: 'http://localhost:5174',
-      description: 'Development server'
-    },
-    {
-      url: 'http://localhost:8787',
-      description: 'Alternative dev server'
+      url: baseUrl,
+      description: 'Current server'
     }
   ],
   tags: [
@@ -498,4 +494,4 @@ export const openApiSpec = {
       }
     }
   }
-}
+})

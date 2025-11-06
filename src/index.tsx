@@ -4,7 +4,7 @@ import { cors } from 'hono/cors'
 import { swaggerUI } from '@hono/swagger-ui'
 import { STATUS_CODES, SUPPORTED_CODES, StatusCodeInfo } from './status-codes'
 import { SCENARIOS, scenarioState } from './scenarios'
-import { openApiSpec } from './openapi-spec'
+import { getOpenApiSpec } from './openapi-spec'
 
 // Declare setTimeout for Cloudflare Workers environment
 declare const setTimeout: (callback: () => void, ms: number) => number
@@ -335,9 +335,19 @@ const statusCodeHandler: Handler = async (c) => {
   return c.json(response, statusInfo.code)
 }
 
+// Helper function to get base URL from request
+const getBaseUrl = (c: Context): string => {
+  const url = c.req.url
+  // Extract protocol, host, and port from the full URL
+  const urlParts = url.match(/^(https?:\/\/[^\/]+)/)
+  return urlParts ? urlParts[1] : 'http://localhost:5174'
+}
+
 // OpenAPI spec endpoint
 app.get('/openapi.json', (c) => {
-  return c.json(openApiSpec)
+  const baseUrl = getBaseUrl(c)
+  const spec = getOpenApiSpec(baseUrl)
+  return c.json(spec)
 })
 
 // Swagger UI endpoint (root path)
