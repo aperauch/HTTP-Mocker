@@ -117,6 +117,26 @@ curl "http://localhost:8787/logs?since=2024-01-01T00:00:00Z"
 
 **Note:** Data is stored in-memory and resets on cold starts (stateless).
 
+## 11. Interactive API Documentation
+**Endpoints:** `/docs` and `/openapi.json`
+
+Full OpenAPI 3.0 specification with interactive Swagger UI.
+
+```bash
+# Visit in browser
+http://localhost:8787/docs
+
+# Get OpenAPI spec
+curl http://localhost:8787/openapi.json
+```
+
+**Features:**
+- 📖 Complete endpoint documentation
+- 🧪 Interactive request testing
+- 📋 Try all endpoints from browser
+- 🎯 See request/response examples
+- 🔍 Browse all parameters and schemas
+
 ## Combining Features
 
 All query parameters can be combined:

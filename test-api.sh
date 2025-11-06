@@ -87,6 +87,8 @@ test_endpoint "Health endpoint works" "/health" 200
 test_endpoint "Ping endpoint works" "/ping" 200
 test_endpoint "Metrics endpoint works" "/metrics" 200
 test_endpoint "Logs endpoint works" "/logs" 200
+test_endpoint "OpenAPI spec works" "/openapi.json" 200
+test_endpoint "Swagger UI works" "/docs" 200
 
 # Request body echo
 test_endpoint "Body echo works" "/201" 201 "POST" '{"test":"data"}'

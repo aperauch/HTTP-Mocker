@@ -12,6 +12,7 @@
     "test:dev": "API_URL=http://localhost:5174 node test-api.js"
   },
   "dependencies": {
+    "@hono/swagger-ui": "^0.5.2",
     "hono": "^4.10.4"
   },
   "devDependencies": {

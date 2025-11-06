@@ -19,6 +19,7 @@ A Cloudflare Worker that acts as a mock REST API web server for testing various 
 - **Structured Test Scenarios**: Pre-configured sequences like flaky-api, rate-limited, etc.
 - **Health Checks**: Standard `/health` and `/ping` endpoints
 - **Metrics & Logs**: Built-in `/metrics` and `/logs` endpoints for monitoring (in-memory)
+- **Interactive Swagger UI**: OpenAPI 3.0 documentation at `/docs` with interactive testing
 - **Full CORS Support**: Configured to allow all origins, methods, and headers for easy testing
 - **Caching Disabled**: All responses include cache-control headers to prevent caching
 - **Comprehensive Documentation**: Built-in endpoint listing at the root path
@@ -69,6 +70,22 @@ See [TESTING.md](TESTING.md) for comprehensive testing guide, including:
 - CI/CD setup
 
 ## API Usage
+
+### Interactive API Documentation
+
+**Swagger UI** is available at `/docs` for interactive API exploration:
+
+```
+http://localhost:8787/docs
+```
+
+Features:
+- 📖 Complete API documentation
+- 🧪 Interactive request testing
+- 📋 OpenAPI 3.0 specification
+- 🎯 Try all endpoints directly from the browser
+
+The raw OpenAPI spec is available at `/openapi.json`.
 
 ### List All Endpoints
 

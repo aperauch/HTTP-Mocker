@@ -256,6 +256,22 @@ class APITester {
       this.assert(body.params.limit === 5, 'Should show limit in params');
     });
 
+    // Test documentation endpoints
+    await this.test('OpenAPI spec endpoint works', async () => {
+      const { body, status } = await this.fetch('/openapi.json');
+      this.assert(status === 200, 'Status should be 200');
+      this.assert(body.openapi, 'Should have openapi version');
+      this.assert(body.info, 'Should have info object');
+      this.assert(body.paths, 'Should have paths object');
+    });
+
+    await this.test('Swagger UI endpoint returns HTML', async () => {
+      const { body, status } = await this.fetch('/docs');
+      this.assert(status === 200, 'Status should be 200');
+      this.assert(typeof body === 'string', 'Should return HTML string');
+      this.assert(body.includes('swagger'), 'Should contain swagger reference');
+    });
+
     // Test CORS headers
     await this.test('CORS headers are present', async () => {
       const { headers } = await this.fetch('/200');

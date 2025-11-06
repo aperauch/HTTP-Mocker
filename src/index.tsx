@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
 import type { Context, Handler, MiddlewareHandler } from 'hono'
 import { cors } from 'hono/cors'
+import { swaggerUI } from '@hono/swagger-ui'
 import { STATUS_CODES, SUPPORTED_CODES, StatusCodeInfo } from './status-codes'
 import { SCENARIOS, scenarioState } from './scenarios'
+import { openApiSpec } from './openapi-spec'
 
 // Declare setTimeout for Cloudflare Workers environment
 declare const setTimeout: (callback: () => void, ms: number) => number
@@ -51,12 +53,12 @@ app.use('*', async (c, next) => {
   c.header('Surrogate-Control', 'no-store')
 })
 
-// Metrics tracking middleware (skip /metrics and /logs to avoid recursion)
+// Metrics tracking middleware (skip certain endpoints to avoid recursion)
 app.use('*', async (c, next) => {
   const path = c.req.path
   
-  // Skip tracking for metrics/logs endpoints
-  if (path === '/metrics' || path === '/logs') {
+  // Skip tracking for monitoring and documentation endpoints
+  if (path === '/metrics' || path === '/logs' || path === '/docs' || path === '/openapi.json') {
     await next()
     return
   }
@@ -206,6 +208,8 @@ app.all('/', (c) => {
     totalEndpoints: endpoints.length,
     endpoints: endpoints,
     specialEndpoints: {
+      docs: `${baseUrl}/docs`,
+      openapi: `${baseUrl}/openapi.json`,
       random: `${baseUrl}/random`,
       randomSubset: `${baseUrl}/random?codes=200,500,503`,
       scenarios: `${baseUrl}/scenario/{name}`,
@@ -329,6 +333,14 @@ const statusCodeHandler: Handler = async (c) => {
 
   return c.json(response, statusInfo.code)
 }
+
+// OpenAPI spec endpoint
+app.get('/openapi.json', (c) => {
+  return c.json(openApiSpec)
+})
+
+// Swagger UI endpoint
+app.get('/docs', swaggerUI({ url: '/openapi.json' }))
 
 // Metrics endpoint
 app.get('/metrics', (c) => {
