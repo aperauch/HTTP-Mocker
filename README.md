@@ -42,7 +42,7 @@ Start the development server:
 npm run dev
 ```
 
-The API will be available at `http://localhost:8787`
+The API will be available at `http://localhost:5173`
 
 ## Deployment
 
@@ -81,18 +81,18 @@ See [TESTING.md](TESTING.md) for comprehensive testing guide, including:
 
 **Development:**
 ```
-http://localhost:5174/
+http://localhost:5173/
 ```
 
 **Production:**
 ```
-https://http-mock-worker.aperauch.workers.dev/
+https://your-worker-name.your-account.workers.dev/
 ```
 
 **Custom Domain (if configured):**
 ```
-https://mock.aperauch.com/
-https://tester.gocf.pro/
+https://api.example.com/
+https://mock.example.net/
 ```
 
 Features:
@@ -109,7 +109,7 @@ The raw OpenAPI spec is available at `/openapi.json` and dynamically adapts to y
 **GET** `/info` - Returns a JSON list of all available endpoints
 
 ```bash
-curl http://localhost:8787/info
+curl http://localhost:5173/info
 ```
 
 Response:
@@ -122,7 +122,7 @@ Response:
   "endpoints": [
     {
       "endpoint": "/200",
-      "url": "http://localhost:8787/200",
+      "url": "http://localhost:5173/200",
       "statusCode": 200,
       "message": "OK"
     },
@@ -139,19 +139,19 @@ Any endpoint can be called with GET, POST, PUT, PATCH, or DELETE methods.
 
 ```bash
 # Test a 200 OK response
-curl http://localhost:8787/200
+curl http://localhost:5173/200
 
 # Test a 404 Not Found response
-curl http://localhost:8787/404
+curl http://localhost:5173/404
 
 # Test a 500 Internal Server Error
-curl http://localhost:8787/500
+curl http://localhost:5173/500
 
 # Test with POST method
-curl -X POST http://localhost:8787/201
+curl -X POST http://localhost:5173/201
 
 # Test with PUT method
-curl -X PUT http://localhost:8787/204
+curl -X PUT http://localhost:5173/204
 ```
 
 Response format:
@@ -196,7 +196,7 @@ This allows you to test the API directly from browser console or web application
 
 ```javascript
 // Works from any web page
-fetch('http://localhost:8787/200')
+fetch('http://localhost:5173/200')
   .then(res => res.json())
   .then(data => console.log(data))
 ```
@@ -217,16 +217,16 @@ Test timeout scenarios and slow network conditions by adding a `delay` query par
 
 ```bash
 # 3 second delay before responding
-curl http://localhost:8787/200?delay=3
+curl http://localhost:5173/200?delay=3
 
 # 5 second delay with a 500 error
-curl http://localhost:8787/500?delay=5
+curl http://localhost:5173/500?delay=5
 
 # Test 10 second timeout with 504 Gateway Timeout
-curl http://localhost:8787/504?delay=10
+curl http://localhost:5173/504?delay=10
 
 # Half second delay (supports decimals)
-curl http://localhost:8787/200?delay=0.5
+curl http://localhost:5173/200?delay=0.5
 ```
 
 **Features:**
@@ -265,13 +265,13 @@ Override the default response body with your own JSON or text content:
 
 ```bash
 # Custom JSON response
-curl "http://localhost:8787/200?body={\"custom\":\"data\",\"test\":true}"
+curl "http://localhost:5173/200?body={\"custom\":\"data\",\"test\":true}"
 
 # Custom text response
-curl "http://localhost:8787/200?body=Custom text response"
+curl "http://localhost:5173/200?body=Custom text response"
 
 # Combine with status codes
-curl "http://localhost:8787/400?body={\"error\":\"validation_failed\",\"fields\":[\"email\"]}"
+curl "http://localhost:5173/400?body={\"error\":\"validation_failed\",\"fields\":[\"email\"]}"
 ```
 
 **Use cases:**
@@ -285,13 +285,13 @@ Inject custom headers into the response:
 
 ```bash
 # Single custom header
-curl "http://localhost:8787/200?header-X-Custom-Header=value"
+curl "http://localhost:5173/200?header-X-Custom-Header=value"
 
 # Multiple custom headers
-curl "http://localhost:8787/200?header-X-Request-ID=abc123&header-X-Rate-Limit=100"
+curl "http://localhost:5173/200?header-X-Request-ID=abc123&header-X-Rate-Limit=100"
 
 # Simulate auth headers
-curl "http://localhost:8787/401?header-WWW-Authenticate=Bearer realm=\"api\""
+curl "http://localhost:5173/401?header-WWW-Authenticate=Bearer realm=\"api\""
 ```
 
 **Use cases:**
@@ -305,13 +305,13 @@ Test large response handling:
 
 ```bash
 # 1KB response
-curl "http://localhost:8787/200?size=1000"
+curl "http://localhost:5173/200?size=1000"
 
 # 100KB response
-curl "http://localhost:8787/200?size=100000"
+curl "http://localhost:5173/200?size=100000"
 
 # 1MB response (maximum)
-curl "http://localhost:8787/200?size=1000000"
+curl "http://localhost:5173/200?size=1000000"
 ```
 
 The response includes a `padding` field filled with characters to reach the desired size.
@@ -327,13 +327,13 @@ Get responses in different formats:
 
 ```bash
 # Plain text response
-curl "http://localhost:8787/200?type=text"
+curl "http://localhost:5173/200?type=text"
 
 # XML response
-curl "http://localhost:8787/500?type=xml"
+curl "http://localhost:5173/500?type=xml"
 
 # HTML response
-curl "http://localhost:8787/404?type=html"
+curl "http://localhost:5173/404?type=html"
 ```
 
 **Use cases:**
@@ -347,13 +347,13 @@ curl "http://localhost:8787/404?type=html"
 
 ```bash
 # Redirect to example.com (default)
-curl -L "http://localhost:8787/301"
+curl -L "http://localhost:5173/301"
 
 # Custom redirect location
-curl -L "http://localhost:8787/302?location=https://github.com"
+curl -L "http://localhost:5173/302?location=https://github.com"
 
 # Temporary redirect
-curl -L "http://localhost:8787/307?location=https://google.com"
+curl -L "http://localhost:5173/307?location=https://google.com"
 ```
 
 The `Location` header is set, and the response body is empty (proper HTTP redirect).
@@ -369,13 +369,13 @@ Simulate unpredictable API behavior:
 
 ```bash
 # Random code from all supported codes
-curl http://localhost:8787/random
+curl http://localhost:5173/random
 
 # Random code from specific subset
-curl "http://localhost:8787/random?codes=200,500,503"
+curl "http://localhost:5173/random?codes=200,500,503"
 
 # Random errors only
-curl "http://localhost:8787/random?codes=500,502,503,504"
+curl "http://localhost:5173/random?codes=500,502,503,504"
 ```
 
 Each response includes a `randomSelection` field showing which code was selected.
@@ -391,16 +391,16 @@ Pre-configured sequences that simulate real-world API behaviors:
 
 ```bash
 # Flaky API (intermittent failures)
-curl http://localhost:8787/scenario/flaky-api
+curl http://localhost:5173/scenario/flaky-api
 
 # Rate limited API
-curl http://localhost:8787/scenario/rate-limited
+curl http://localhost:5173/scenario/rate-limited
 
 # Gradual failure (service degradation)
-curl http://localhost:8787/scenario/gradual-failure
+curl http://localhost:5173/scenario/gradual-failure
 
 # List all scenarios
-curl http://localhost:8787/scenarios
+curl http://localhost:5173/scenarios
 ```
 
 **Available Scenarios:**
@@ -427,10 +427,10 @@ Standard health check endpoints:
 
 ```bash
 # Health status
-curl http://localhost:8787/health
+curl http://localhost:5173/health
 
 # Simple ping
-curl http://localhost:8787/ping
+curl http://localhost:5173/ping
 ```
 
 **Use cases:**
@@ -444,16 +444,16 @@ Monitor API usage with built-in metrics and request logs:
 
 ```bash
 # View metrics
-curl http://localhost:8787/metrics
+curl http://localhost:5173/metrics
 
 # View recent logs (default: last 50 requests)
-curl http://localhost:8787/logs
+curl http://localhost:5173/logs
 
 # View last 100 logs
-curl "http://localhost:8787/logs?limit=100"
+curl "http://localhost:5173/logs?limit=100"
 
 # View logs since a specific timestamp
-curl "http://localhost:8787/logs?since=2024-01-01T00:00:00Z"
+curl "http://localhost:5173/logs?since=2024-01-01T00:00:00Z"
 ```
 
 **Metrics include:**
@@ -485,7 +485,7 @@ POST, PUT, and PATCH requests automatically include the request body in the resp
 
 ```bash
 # Send JSON body
-curl -X POST http://localhost:8787/201 \
+curl -X POST http://localhost:5173/201 \
   -H "Content-Type: application/json" \
   -d '{"username":"test","email":"test@example.com"}'
 
