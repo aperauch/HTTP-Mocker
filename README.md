@@ -5,7 +5,9 @@ A Cloudflare Worker that acts as a mock REST API web server for testing various 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/aperauch/HTTP-Mocker)
  
 ## Features
-
+ 
+![HTTP Mocker OpenAPI UI](HTTP_Mocker_OpenAPI_UI.png)
+ 
 - **45+ HTTP Status Codes**: Test common and vendor-specific HTTP status codes
 - **Multiple HTTP Methods**: All endpoints support GET, POST, PUT, PATCH, and DELETE
 - **Standard & Vendor-Specific Codes**: Includes status codes for NGINX, Apache, AWS, and Cloudflare
