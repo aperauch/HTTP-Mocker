@@ -44,6 +44,21 @@ export const SCENARIOS: Record<string, Scenario> = {
     name: 'Gateway Issues',
     description: 'Various gateway and proxy errors',
     sequence: [502, 503, 504, 502, 503, 504, 200, 200]
+  },
+  'signup-flow': {
+    name: 'Signup Flow',
+    description: 'Simulates a user signup flow with validation errors, success, and conflicts',
+    sequence: [400, 400, 201, 200, 409, 200]
+  },
+  'order-lifecycle': {
+    name: 'Order Lifecycle',
+    description: 'Simulates an order being created, processed, and completed with intermittent failures',
+    sequence: [201, 200, 200, 500, 503, 200, 204]
+  },
+  'background-job': {
+    name: 'Background Job',
+    description: 'Simulates polling a long-running background job until completion with a possible failure',
+    sequence: [202, 202, 202, 200, 200, 500, 200]
   }
 };
 

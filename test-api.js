@@ -263,6 +263,26 @@ class APITester {
       this.assert(body.params.limit === 5, 'Should show limit in params');
     });
 
+    // Test request inspector endpoint
+    await this.test('Request inspector endpoint echoes request details', async () => {
+      const payload = { source: 'test-inspector', count: 1 };
+      const { body, status } = await this.fetch('/inspect?foo=bar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Test-Header': 'Inspector'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      this.assert(status === 200, 'Status should be 200');
+      this.assert(body.method === 'POST', 'Should echo HTTP method');
+      this.assert(body.path === '/inspect', 'Should echo request path');
+      this.assert(body.query && body.query.foo === 'bar', 'Should echo query parameters');
+      this.assert(body.body && body.body.source === 'test-inspector', 'Should echo JSON body');
+      this.assert(body.headers && body.headers['x-test-header'] === 'Inspector', 'Should echo custom header');
+    });
+
     // Test documentation endpoints
     await this.test('OpenAPI spec endpoint works', async () => {
       const { body, status } = await this.fetch('/openapi.json');

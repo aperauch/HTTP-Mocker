@@ -461,6 +461,46 @@ app.get('/debug-url', (c) => {
   })
 })
 
+// Request inspector endpoint - returns detailed request information for debugging
+app.all('/inspect', async (c) => {
+  // Capture headers as a plain object
+  const headers: Record<string, string> = {}
+  c.req.raw.headers.forEach((value, key) => {
+    headers[key.toLowerCase()] = value
+  })
+
+  // Best-effort body parsing
+  let body: unknown = null
+  try {
+    body = await c.req.json()
+  } catch {
+    try {
+      const text = await c.req.text()
+      body = text.length > 0 ? text : null
+    } catch {
+      body = null
+    }
+  }
+
+  const cfRay = c.req.header('cf-ray')
+
+  return c.json({
+    timestamp: new Date().toISOString(),
+    method: c.req.method,
+    path: c.req.path,
+    url: c.req.url,
+    query: c.req.query(),
+    headers,
+    body,
+    cf: {
+      connectingIp: c.req.header('cf-connecting-ip') || null,
+      ray: cfRay || null,
+      colo: cfRay && cfRay.includes('-') ? cfRay.split('-')[1] : null,
+      country: c.req.header('cf-ipcountry') || null
+    }
+  })
+})
+
 // Random status code endpoint
 app.all('/random', async (c) => {
   const codesParam = c.req.query('codes')
