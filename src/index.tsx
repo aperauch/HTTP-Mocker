@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { Context, Handler, MiddlewareHandler } from 'hono'
 import { cors } from 'hono/cors'
-import { swaggerUI } from '@hono/swagger-ui'
+import { Scalar } from '@scalar/hono-api-reference'
 import { STATUS_CODES, SUPPORTED_CODES, StatusCodeInfo } from './status-codes'
 import { SCENARIOS, scenarioState } from './scenarios'
 import { getOpenApiSpec } from './openapi-spec'
@@ -350,8 +350,12 @@ app.get('/openapi.json', (c) => {
   return c.json(spec)
 })
 
-// Swagger UI endpoint (root path)
-app.get('/', swaggerUI({ url: '/openapi.json' }))
+// API documentation UI endpoint (root path) using Scalar
+app.get('/', Scalar({
+  url: '/openapi.json',
+  pageTitle: 'HTTP Status Code Mock API',
+  theme: 'solarized'
+}))
 
 // Metrics endpoint
 app.get('/metrics', (c) => {
@@ -423,6 +427,38 @@ app.get('/health', (c) => {
 
 app.get('/ping', (c) => {
   return c.text('pong')
+})
+
+// Debug endpoint to verify URL and protocol handling
+app.get('/debug-url', (c) => {
+  const fullUrl = c.req.url
+  const cfVisitor = c.req.header('cf-visitor')
+  
+  // Parse URL manually
+  const protocolMatch = fullUrl.match(/^(https?):\/\//)
+  const protocol = protocolMatch ? protocolMatch[1] : 'unknown'
+  const hostMatch = fullUrl.match(/^https?:\/\/([^\/]+)/)
+  const host = hostMatch ? hostMatch[1] : 'unknown'
+  
+  return c.json({
+    fullUrl: fullUrl,
+    protocol: protocol,
+    host: host,
+    path: c.req.path,
+    method: c.req.method,
+    headers: {
+      'x-forwarded-proto': c.req.header('x-forwarded-proto'),
+      'cf-visitor': cfVisitor,
+      'cf-ray': c.req.header('cf-ray'),
+      'cf-connecting-ip': c.req.header('cf-connecting-ip')
+    },
+    analysis: {
+      protocolFromUrl: protocol,
+      isHttps: protocol === 'https',
+      isHttp: protocol === 'http',
+      protocolMatchesForwardedHeader: protocol === c.req.header('x-forwarded-proto')
+    }
+  })
 })
 
 // Random status code endpoint

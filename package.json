@@ -1,6 +1,7 @@
 {
   "name": "http-mock-worker",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,7 +13,7 @@
     "test:dev": "API_URL=http://localhost:5174 node test-api.js"
   },
   "dependencies": {
-    "@hono/swagger-ui": "^0.5.2",
+    "@scalar/hono-api-reference": "^0.9.25",
     "hono": "^4.10.4"
   },
   "devDependencies": {

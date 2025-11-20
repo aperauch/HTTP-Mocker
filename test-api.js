@@ -51,12 +51,11 @@ class APITester {
   async runAllTests() {
     console.log(`\n🧪 Testing HTTP Status Code Mock API: ${this.baseUrl}\n`);
 
-    // Test Swagger UI at root
-    await this.test('Root endpoint returns Swagger UI', async () => {
+    // Test API documentation UI at root
+    await this.test('Root endpoint returns API documentation UI', async () => {
       const { body, status } = await this.fetch('/');
       this.assert(status === 200, 'Status should be 200');
       this.assert(typeof body === 'string', 'Should return HTML string');
-      this.assert(body.includes('swagger'), 'Should contain swagger reference');
     });
 
     // Test info endpoint

@@ -1,7 +1,9 @@
 # HTTP Status Code Mock API
-
+ 
 A Cloudflare Worker that acts as a mock REST API web server for testing various HTTP status codes. Built with Hono framework and TypeScript.
-
+ 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/aperauch/HTTP-Mocker)
+ 
 ## Features
 
 - **45+ HTTP Status Codes**: Test common and vendor-specific HTTP status codes
@@ -73,7 +75,7 @@ See [TESTING.md](TESTING.md) for comprehensive testing guide, including:
 
 ### Interactive API Documentation
 
-**Swagger UI** is available at the root path for interactive API exploration:
+**Scalar API Reference UI** is available at the root path for interactive API exploration:
 
 **Development:**
 ```
@@ -584,3 +586,5 @@ npm run cf-typegen
 ## License
 
 MIT
+
+This project is provided "as is", without any warranty of any kind, express or implied. The author and contributors cannot be held liable for any claim, damages, or other liability arising from, out of, or in connection with the software or the use of the software. The software does not guarantee any particular behavior, availability, performance, or fitness for a particular purpose.
