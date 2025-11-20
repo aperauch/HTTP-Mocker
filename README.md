@@ -131,6 +131,39 @@ Response:
 }
 ```
 
+### Cloudflare Testing Recipes
+
+These examples assume your worker is reachable at `https://api.example.com`. Replace this with your own Workers.dev or custom domain.
+
+#### Basic smoke test through Cloudflare
+
+```bash
+# Health and ping endpoints
+curl https://api.example.com/health
+curl https://api.example.com/ping
+
+# Simple success and error responses
+curl https://api.example.com/200
+curl https://api.example.com/500?delay=2
+```
+
+#### Test caching and edge behavior
+
+```bash
+# Call the same URL multiple times to observe cache headers and CF-Cache-Status
+curl -i https://api.example.com/200
+curl -i https://api.example.com/200
+```
+
+#### Test rate limiting or WAF-style rules
+
+```bash
+# Generate repeated requests to exercise rate limiting or security rules
+for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" https://api.example.com/200; done
+```
+
+You can also use any of the existing query parameters (`delay`, `size`, `body`, `header-*`, `codes`, scenarios, and more) with your Cloudflare hostname instead of `localhost` to validate your configuration.
+
 ### Test a Status Code
 
 Any endpoint can be called with GET, POST, PUT, PATCH, or DELETE methods.
