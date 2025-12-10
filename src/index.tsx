@@ -593,13 +593,117 @@ SUPPORTED_CODES.forEach(code => {
   app.delete(path, statusCodeHandler)
 })
 
-// Catch-all for unsupported endpoints
-app.all('*', (c) => {
+// Catch-all for dynamic paths - extract status code from last path segment
+app.all('*', async (c) => {
+  const path = c.req.path
+  const segments = path.split('/').filter(s => s.length > 0)
+  const lastSegment = segments[segments.length - 1]
+  const code = parseInt(lastSegment)
+  
+  // Check if last segment is a valid status code
+  if (!isNaN(code) && STATUS_CODES[code]) {
+    const statusInfo = STATUS_CODES[code]
+    
+    // Handle delay parameter for timeout/latency simulation
+    const delayParam = c.req.query('delay')
+    let actualDelaySeconds = 0
+    
+    if (delayParam) {
+      const delaySeconds = parseFloat(delayParam)
+      if (!isNaN(delaySeconds) && delaySeconds > 0) {
+        actualDelaySeconds = Math.min(delaySeconds, 30)
+        await sleep(actualDelaySeconds * 1000)
+      }
+    }
+
+    // Handle custom headers
+    const queryParams = c.req.query()
+    for (const [key, value] of Object.entries(queryParams)) {
+      if (key.startsWith('header-')) {
+        const headerName = key.replace('header-', '')
+        c.header(headerName, value)
+      }
+    }
+
+    // Handle redirect for 3xx codes
+    if (code >= 300 && code < 400) {
+      const location = c.req.query('location') || 'https://example.com'
+      c.header('Location', location)
+      return c.body(null, statusInfo.code)
+    }
+
+    // Handle custom response body
+    const customBody = c.req.query('body')
+    if (customBody) {
+      try {
+        return c.json(JSON.parse(customBody), statusInfo.code)
+      } catch {
+        return c.text(customBody, statusInfo.code)
+      }
+    }
+
+    // Handle content-type variation
+    const contentType = c.req.query('type')
+    if (contentType) {
+      switch (contentType.toLowerCase()) {
+        case 'text':
+          return c.text(`${statusInfo.code} ${statusInfo.message}`, statusInfo.code)
+        case 'xml':
+          c.header('Content-Type', 'application/xml')
+          return c.body(
+            `<?xml version="1.0" encoding="UTF-8"?><response><code>${statusInfo.code}</code><message>${statusInfo.message}</message></response>`,
+            statusInfo.code
+          )
+        case 'html':
+          return c.html(
+            `<!DOCTYPE html><html><head><title>${statusInfo.code}</title></head><body><h1>${statusInfo.code} ${statusInfo.message}</h1><p>${statusInfo.description || ''}</p></body></html>`,
+            statusInfo.code
+          )
+      }
+    }
+
+    const response = await createStatusResponse(statusInfo, c)
+    
+    // Include delay info in response if delay was applied
+    if (actualDelaySeconds > 0) {
+      response.delay = {
+        requested: parseFloat(delayParam!),
+        actual: actualDelaySeconds,
+        unit: 'seconds'
+      }
+    }
+
+    // Handle response size control
+    const sizeParam = c.req.query('size')
+    if (sizeParam) {
+      const size = parseInt(sizeParam)
+      if (!isNaN(size) && size > 0) {
+        response.padding = 'x'.repeat(Math.min(size, 1000000)) // Cap at 1MB
+      }
+    }
+
+    // 204 No Content and 205 Reset Content must not have a body
+    if (code === 204 || code === 205) {
+      return c.body(null, statusInfo.code)
+    }
+
+    return c.json(response, statusInfo.code)
+  }
+  
+  // Not a valid code - return 404 with helpful message
+  const examplePath = path.endsWith('/') ? `${path}200` : `${path}/200`
   return c.json({
     error: 'Not Found',
-    message: 'The requested endpoint does not exist',
-    hint: 'Visit / to see all available endpoints',
-    requestedPath: c.req.path
+    code: 404,
+    message: 'No valid HTTP status code found in this path',
+    hint: 'Append a valid HTTP status code to your path to get a mock response',
+    example: {
+      yourPath: path,
+      suggestedPath: examplePath,
+      description: `Request ${examplePath} to receive a 200 OK response`
+    },
+    supportedCodes: SUPPORTED_CODES,
+    documentation: 'Visit / to see all available endpoints and features'
   }, 404)
 })
 
