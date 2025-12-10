@@ -244,6 +244,28 @@ All responses include cache-control headers to prevent caching:
 
 This ensures you always get fresh responses when testing.
 
+### Cloudflare Reserved Paths
+
+When deployed to Cloudflare Workers, the `/cdn-cgi/*` path is **reserved by Cloudflare** for internal services. Requests to these paths are intercepted at the edge and never reach the Worker.
+
+**Reserved paths include:**
+- `/cdn-cgi/access/` — Cloudflare Access authentication
+- `/cdn-cgi/trace` — Cloudflare debug information
+- `/cdn-cgi/challenge-platform/` — Bot management and Turnstile
+- `/cdn-cgi/rum` — Real User Monitoring
+
+**Example:**
+```bash
+# ❌ Will NOT work - Cloudflare intercepts this request
+curl https://your-worker.workers.dev/cdn-cgi/access/401
+
+# ✅ Works as expected
+curl https://your-worker.workers.dev/mock-cdn-cgi/access/401
+curl https://your-worker.workers.dev/cloudflare/access/401
+```
+
+**Workaround:** Use alternative path prefixes like `/mock-cdn-cgi/` or `/cf-mock/` if you need to simulate Cloudflare-related endpoints.
+
 ### Delay Simulation
 
 Test timeout scenarios and slow network conditions by adding a `delay` query parameter to any endpoint:
